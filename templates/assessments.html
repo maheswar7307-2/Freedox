@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% set active_page = "assessments" %}
+{% block title %}Assessments | EduTrack{% endblock %}
+{% block page_title %}Assessments Data Entry{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Batch Mark Entry</h2>
+  </div>
+  <div class="panel-body">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Course</label>
+        <select class="form-control" id="courseFilter"><option value="ALL">All Courses</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Search Student</label>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by ID or Name...">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="data-table" id="assessmentsTable">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Course Code</th>
+          <th>Assessment Type</th>
+          <th>Marks Obtained</th>
+          <th>Max Marks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">Loading assessments...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allAssessments = [];
+let courses = new Set();
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadAssessments();
+  document.getElementById("searchInput").addEventListener("input", filterTable);
+  document.getElementById("courseFilter").addEventListener("change", filterTable);
+});
+
+async function loadAssessments() {
+  try {
+    const res = await fetch("/api/assessments");
+    allAssessments = await res.json();
+    
+    // Populate course filter
+    const courseSel = document.getElementById("courseFilter");
+    allAssessments.forEach(a => courses.add(a.course_code));
+    Array.from(courses).sort().forEach(c => {
+      courseSel.innerHTML += `<option value="${c}">${c}</option>`;
+    });
+
+    filterTable();
+  } catch(err) {
+    const tbody = document.querySelector("#assessmentsTable tbody");
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--status-fail);">Failed to load assessments.</td></tr>`;
+  }
+}
+
+function filterTable() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const cFilter = document.getElementById("courseFilter").value;
+  
+  const filtered = allAssessments.filter(a => {
+    const matchTerm = a.student_id.toLowerCase().includes(term) || 
+                      a.student_name.toLowerCase().includes(term);
+    const matchCourse = cFilter === "ALL" || a.course_code === cFilter;
+    return matchTerm && matchCourse;
+  });
+
+  renderTable(filtered);
+}
+
+function renderTable(data) {
+  const tbody = document.querySelector("#assessmentsTable tbody");
+  if(data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">No assessments found.</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td data-label="Student ID"><strong>${a.student_id}</strong></td>
+      <td data-label="Name">${a.student_name}</td>
+      <td data-label="Course Code"><span class="badge badge-neutral">${a.course_code}</span></td>
+      <td data-label="Assessment Type">${a.assessment_type}</td>
+      <td data-label="Marks Obtained"><strong>${a.marks_obtained}</strong></td>
+      <td data-label="Max Marks">${a.max_marks}</td>
+    </tr>
+  `).join("");
+}
+</script>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% set active_page = "students" %}
+{% block title %}Manage Students | EduTrack{% endblock %}
+{% block page_title %}Manage Students{% endblock %}
+
+{% block content %}
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="search-group">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by name or ID...">
+  </div>
+  <div class="toolbar-actions">
+    <select id="deptFilter" class="form-control" style="width: 200px;">
+      <option value="ALL">All Departments</option>
+    </select>
+    <button class="btn btn-primary" onclick="openModal('addModal')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Student
+    </button>
+  </div>
+</div>
+
+<!-- Main Table Panel -->
+<div class="panel">
+  <div class="table-responsive">
+    <table class="data-table" id="studentsTable">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Program</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Email</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filled via JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Student Record</h3>
+      <button class="btn-icon-only" onclick="closeModal('addModal')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="studentForm">
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Student ID <span class="req">*</span></label>
+            <input type="text" id="student_id" class="form-control" required placeholder="e.g. 1AY25CSE001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Academic Year <span class="req">*</span></label>
+            <select id="academic_year" class="form-control" required>
+              <option value="2025-26">2025-26</option>
+              <option value="2024-25">2024-25</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name <span class="req">*</span></label>
+            <input type="text" id="first_name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name <span class="req">*</span></label>
+            <input type="text" id="last_name" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Department <span class="req">*</span></label>
+            <select id="department_id" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Program <span class="req">*</span></label>
+            <input type="text" id="program" class="form-control" required placeholder="e.g. B.E. Computer Science">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Current Semester <span class="req">*</span></label>
+            <select id="current_semester" class="form-control" required>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="email" class="form-control" placeholder="Optional institutional email">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal" style="width: 400px;">
+    <div class="modal-header">
+      <h3 style="color: var(--status-fail);">Confirm Deletion</h3>
+      <button class="btn-icon-only" onclick="closeModal('deleteModal')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this student record? This action cannot be undone and will permanently remove all associated results and enrollments.</p>
+      <input type="hidden" id="deleteId">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete Record</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allStudents = [];
+let departments = [];
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadDepartments();
+  await loadStudents();
+
+  document.getElementById("searchInput").addEventListener("input", filterTable);
+  document.getElementById("deptFilter").addEventListener("change", filterTable);
+
+  document.getElementById("studentForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("editId").value;
+    const data = {
+      student_id: document.getElementById("student_id").value,
+      first_name: document.getElementById("first_name").value,
+      last_name: document.getElementById("last_name").value,
+      department_id: document.getElementById("department_id").value,
+      program: document.getElementById("program").value,
+      academic_year: document.getElementById("academic_year").value,
+      current_semester: document.getElementById("current_semester").value,
+      email: document.getElementById("email").value
+    };
+
+    const method = id ? "PUT" : "POST";
+    const url = id ? `/api/students/${id}` : "/api/students";
+
+    try {
+      const res = await fetch(url, {
+        method, headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+      if(res.ok) {
+        showToast(result.message, "success");
+        closeModal("addModal");
+        loadStudents();
+      } else {
+        showToast(result.error, "error");
+      }
+    } catch(err) {
+      showToast("Operation failed", "error");
+    }
+  });
+});
+
+async function loadDepartments() {
+  const res = await fetch("/api/departments");
+  departments = await res.json();
+  const filter = document.getElementById("deptFilter");
+  const select = document.getElementById("department_id");
+  
+  departments.forEach(d => {
+    filter.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+    select.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+  });
+}
+
+async function loadStudents() {
+  const tbody = document.querySelector("#studentsTable tbody");
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color: var(--text-muted);">Loading records...</td></tr>`;
+  const res = await fetch("/api/students");
+  allStudents = await res.json();
+  filterTable();
+}
+
+function filterTable() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const dept = document.getElementById("deptFilter").value;
+  
+  const filtered = allStudents.filter(s => {
+    const matchTerm = s.student_id.toLowerCase().includes(term) || 
+                      s.first_name.toLowerCase().includes(term) || 
+                      s.last_name.toLowerCase().includes(term);
+    const matchDept = dept === "ALL" || s.department_id.toString() === dept;
+    return matchTerm && matchDept;
+  });
+
+  renderTable(filtered);
+}
+
+function renderTable(data) {
+  const tbody = document.querySelector("#studentsTable tbody");
+  if(data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color: var(--text-muted);">No students found matching your search.</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = data.map(s => `
+    <tr>
+      <td data-label="Student ID"><strong>${s.student_id}</strong></td>
+      <td data-label="Name">${s.first_name} ${s.last_name}</td>
+      <td data-label="Program">${s.program}</td>
+      <td data-label="Department"><span class="badge badge-neutral">${s.dept_code}</span></td>
+      <td data-label="Semester">Sem ${s.current_semester}</td>
+      <td data-label="Email">${s.email || '-'}</td>
+      <td class="actions" data-label="Actions">
+        <button class="btn-icon-only" onclick="editStudent(${s.id})" title="Edit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn-icon-only btn-icon-danger" onclick="deleteStudent(${s.id})" title="Delete">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openModal(id) {
+  if (id === 'addModal' && !document.getElementById("editId").value) {
+    document.getElementById("studentForm").reset();
+    document.getElementById("modalTitle").innerText = "Add Student Record";
+  }
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  if(id === 'addModal') document.getElementById("editId").value = "";
+}
+
+function editStudent(id) {
+  const s = allStudents.find(x => x.id === id);
+  if(!s) return;
+  document.getElementById("editId").value = s.id;
+  document.getElementById("student_id").value = s.student_id;
+  document.getElementById("first_name").value = s.first_name;
+  document.getElementById("last_name").value = s.last_name;
+  document.getElementById("department_id").value = s.department_id;
+  document.getElementById("program").value = s.program;
+  document.getElementById("academic_year").value = s.academic_year;
+  document.getElementById("current_semester").value = s.current_semester;
+  document.getElementById("email").value = s.email || "";
+  document.getElementById("modalTitle").innerText = "Edit Student Record";
+  openModal('addModal');
+}
+
+function deleteStudent(id) {
+  document.getElementById("deleteId").value = id;
+  openModal("deleteModal");
+}
+
+async function confirmDelete() {
+  const id = document.getElementById("deleteId").value;
+  try {
+    const res = await fetch(`/api/students/${id}`, {method: "DELETE"});
+    const result = await res.json();
+    if(res.ok) {
+      showToast(result.message, "success");
+      closeModal("deleteModal");
+      loadStudents();
+    } else {
+      showToast(result.error, "error");
+    }
+  } catch(err) {
+    showToast("Deletion failed", "error");
+  }
+}
+</script>
+{% endblock %}

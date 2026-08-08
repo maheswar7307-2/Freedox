@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% set active_page = "results" %}
+{% block title %}Academic Results | EduTrack{% endblock %}
+{% block page_title %}Academic Results{% endblock %}
+
+{% block content %}
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="search-group">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by Student ID or Name...">
+  </div>
+  <div class="toolbar-actions">
+    <select id="courseFilter" class="form-control" style="width: 180px;">
+      <option value="ALL">All Courses</option>
+    </select>
+    <select id="semesterFilter" class="form-control" style="width: 150px;">
+      <option value="ALL">All Semesters</option>
+    </select>
+  </div>
+</div>
+
+<!-- Main Table Panel -->
+<div class="panel">
+  <div class="table-responsive">
+    <table class="data-table" id="resultsTable">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Course</th>
+          <th>Semester</th>
+          <th>Marks</th>
+          <th>%</th>
+          <th>Grade</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filled via JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allResults = [];
+let courses = new Set();
+let semesters = new Set();
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadResults();
+  
+  document.getElementById("searchInput").addEventListener("input", filterTable);
+  document.getElementById("courseFilter").addEventListener("change", filterTable);
+  document.getElementById("semesterFilter").addEventListener("change", filterTable);
+});
+
+async function loadResults() {
+  const tbody = document.querySelector("#resultsTable tbody");
+  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">Loading records...</td></tr>`;
+  
+  try {
+    const res = await fetch("/api/results");
+    allResults = await res.json();
+    
+    // Populate filters
+    allResults.forEach(r => {
+      courses.add(r.course_code);
+      semesters.add(r.semester);
+    });
+    
+    const courseSel = document.getElementById("courseFilter");
+    Array.from(courses).sort().forEach(c => {
+      courseSel.innerHTML += `<option value="${c}">${c}</option>`;
+    });
+    
+    const semSel = document.getElementById("semesterFilter");
+    Array.from(semesters).sort().forEach(s => {
+      semSel.innerHTML += `<option value="${s}">${s}</option>`;
+    });
+
+    filterTable();
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--status-fail);">Failed to load results.</td></tr>`;
+  }
+}
+
+function filterTable() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const cFilter = document.getElementById("courseFilter").value;
+  const sFilter = document.getElementById("semesterFilter").value;
+  
+  const filtered = allResults.filter(r => {
+    const matchTerm = r.student_id.toLowerCase().includes(term) || 
+                      r.student_name.toLowerCase().includes(term);
+    const matchCourse = cFilter === "ALL" || r.course_code === cFilter;
+    const matchSem = sFilter === "ALL" || r.semester === sFilter;
+    return matchTerm && matchCourse && matchSem;
+  });
+
+  renderTable(filtered);
+}
+
+function renderTable(data) {
+  const tbody = document.querySelector("#resultsTable tbody");
+  if(data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">No results found.</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td data-label="Student ID"><strong>${r.student_id}</strong></td>
+      <td data-label="Name">${r.student_name}</td>
+      <td data-label="Course">${r.course_code}</td>
+      <td data-label="Semester">${r.semester}</td>
+      <td data-label="Marks">${r.total_marks} / ${r.max_total_marks}</td>
+      <td data-label="%">${r.percentage}%</td>
+      <td data-label="Grade"><span class="badge badge-neutral">${r.grade}</span></td>
+      <td data-label="Result"><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+    </tr>
+  `).join("");
+}
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% set active_page = "reports" %}
+{% block title %}Reports | EduTrack{% endblock %}
+{% block page_title %}Academic Reports{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <div class="toolbar-actions" style="margin-left: auto;">
+    <button class="btn btn-primary" onclick="showToast('PDF Export functionality coming soon!', 'info')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Report (PDF)
+    </button>
+    <button class="btn btn-secondary" onclick="exportCSV()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Data (CSV)
+    </button>
+  </div>
+</div>
+
+<div class="form-row">
+  <div class="form-group" style="flex: 1;">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Report Generator</h2>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label">Report Type</label>
+          <select class="form-control" id="reportType">
+            <option value="summary">Institutional Summary</option>
+            <option value="course">Course Performance Report</option>
+            <option value="department">Department-wise Analysis</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="margin-top: 16px; width: 100%;" onclick="generateReport()">Generate Report</button>
+      </div>
+    </div>
+  </div>
+  <div class="form-group" style="flex: 2;">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Report Preview</h2>
+      </div>
+      <div class="panel-body" id="reportPreview" style="min-height: 250px;">
+        <p style="color: var(--text-muted); text-align: center; margin-top: 100px;">Select parameters and click "Generate Report" to view preview.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let dashboardData = null;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const res = await fetch("/api/dashboard");
+    dashboardData = await res.json();
+  } catch(e) {
+    showToast("Failed to load report data", "error");
+  }
+});
+
+function generateReport() {
+  if(!dashboardData) {
+    showToast("Data not available yet. Please wait.", "warn");
+    return;
+  }
+  
+  const type = document.getElementById("reportType").value;
+  const preview = document.getElementById("reportPreview");
+  
+  let html = "";
+  
+  if (type === "summary") {
+    html = `
+      <h3>Institutional Summary Report</h3>
+      <p style="margin-bottom: 16px; color: var(--text-muted);">Generated on: ${new Date().toLocaleDateString()}</p>
+      <table class="data-table" style="margin-bottom: 24px;">
+        <tr><td style="font-weight: 600;">Total Students</td><td>${dashboardData.total_students}</td></tr>
+        <tr><td style="font-weight: 600;">Total Courses</td><td>${dashboardData.total_courses}</td></tr>
+        <tr><td style="font-weight: 600;">Total Results Processed</td><td>${dashboardData.total_results}</td></tr>
+        <tr><td style="font-weight: 600;">Overall Pass Rate</td><td><span class="badge badge-pass">${dashboardData.pass_rate}%</span></td></tr>
+      </table>
+      <h4>Grade Distribution</h4>
+      <table class="data-table" style="margin-top: 12px;">
+        <thead><tr><th>Grade</th><th>Count</th><th>Percentage</th></tr></thead>
+        <tbody>
+          ${dashboardData.grade_distribution.map(g => `<tr><td>${g.grade}</td><td>${g.cnt}</td><td>${g.pct}%</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+  } else if (type === "course") {
+    html = `
+      <h3>Course Performance Report</h3>
+      <p style="margin-bottom: 16px; color: var(--text-muted);">Generated on: ${new Date().toLocaleDateString()}</p>
+      <table class="data-table">
+        <thead><tr><th>Course Name</th><th>Average Percentage</th></tr></thead>
+        <tbody>
+          ${dashboardData.course_averages.map(c => `<tr><td>${c.course_name}</td><td>${c.avg_pct}%</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+  } else if (type === "department") {
+    html = `
+      <h3>Department-wise Analysis</h3>
+      <p style="margin-bottom: 16px; color: var(--text-muted);">Generated on: ${new Date().toLocaleDateString()}</p>
+      <table class="data-table">
+        <thead><tr><th>Department</th><th>Total Students</th><th>Passed</th><th>Pass Rate</th></tr></thead>
+        <tbody>
+          ${dashboardData.dept_pass_rates.map(d => `
+            <tr>
+              <td><span class="badge badge-neutral">${d.dept}</span></td>
+              <td>${d.total}</td>
+              <td>${d.passed}</td>
+              <td><span class="badge ${d.pass_rate >= 50 ? 'badge-pass' : 'badge-fail'}">${d.pass_rate}%</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  
+  preview.innerHTML = html;
+  showToast("Report generated successfully", "success");
+}
+
+function exportCSV() {
+  showToast("CSV Export functionality coming soon!", "info");
+}
+</script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+{% block title %}Dashboard | EduTrack{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Statistics Overview -->
+<div class="stats-grid" id="statsGrid">
+  <!-- Filled dynamically via JS -->
+</div>
+
+<!-- Main Panels -->
+<div class="form-row">
+  <div class="form-group" style="flex: 2;">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Course Performance</h2>
+      </div>
+      <div class="panel-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Course Name</th>
+                <th>Average Score</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody">
+              <!-- Filled via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-group" style="flex: 1;">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Top Students</h2>
+      </div>
+      <div class="panel-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Avg</th>
+              </tr>
+            </thead>
+            <tbody id="topStudentsBody">
+              <!-- Filled via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const res = await fetch("/api/dashboard");
+    const data = await res.json();
+
+    // Stats Grid
+    const statsGrid = document.getElementById("statsGrid");
+    statsGrid.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-info" style="width:100%">
+          <div class="stat-header">
+            <span class="stat-title">Total Students</span>
+            <div class="stat-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+          </div>
+          <div class="stat-value">${data.total_students}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info" style="width:100%">
+          <div class="stat-header">
+            <span class="stat-title">Total Courses</span>
+            <div class="stat-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+          </div>
+          <div class="stat-value">${data.total_courses}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info" style="width:100%">
+          <div class="stat-header">
+            <span class="stat-title">Total Enrollments</span>
+            <div class="stat-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            </div>
+          </div>
+          <div class="stat-value">${data.total_enrollments}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info" style="width:100%">
+          <div class="stat-header">
+            <span class="stat-title">Institution Pass Rate</span>
+            <div class="stat-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="stat-value" style="color: var(--status-pass);">${data.pass_rate}%</div>
+        </div>
+      </div>
+    `;
+
+    // Course Averages Table
+    const cBody = document.getElementById("courseTableBody");
+    cBody.innerHTML = data.course_averages.map(c => `
+      <tr>
+        <td data-label="Course Name"><strong>${c.course_name}</strong></td>
+        <td data-label="Average Score">${c.avg_pct}%</td>
+      </tr>
+    `).join("");
+
+    // Top Students Table
+    const tBody = document.getElementById("topStudentsBody");
+    tBody.innerHTML = data.top_students.map(s => `
+      <tr>
+        <td data-label="ID">${s.student_id}</td>
+        <td data-label="Name"><strong>${s.name}</strong></td>
+        <td data-label="Avg">${s.avg_pct}%</td>
+      </tr>
+    `).join("");
+
+  } catch (err) {
+    console.error("Failed to load dashboard:", err);
+  }
+});
+</script>
+{% endblock %}
