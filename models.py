@@ -122,7 +122,7 @@ def init_db():
 
     conn.commit()
     conn.close()
-    print("✅ Database schema initialized successfully.")
+    print("Database schema initialized successfully.")
 
 
 if __name__ == "__main__":

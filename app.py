@@ -357,7 +357,26 @@ def api_student_results(student_id):
 def api_courses():
     conn = get_db_connection()
     rows = conn.execute("""
-        SELECT c.*, d.code as dept_code 
+        SELECT 
+            c.*, 
+            d.code as dept_code,
+            (SELECT COUNT(DISTINCT e.student_id) FROM enrollments e WHERE e.course_id = c.id) as students_enrolled,
+            (
+                SELECT ROUND(AVG(r.percentage), 1) 
+                FROM results r 
+                JOIN enrollments e ON r.enrollment_id = e.id 
+                WHERE e.course_id = c.id
+            ) as avg_marks_pct,
+            (
+                SELECT 
+                    CASE 
+                        WHEN COUNT(r.id) = 0 THEN 0 
+                        ELSE ROUND(SUM(CASE WHEN r.status='PASS' THEN 1 ELSE 0 END)*100.0/COUNT(r.id), 1) 
+                    END 
+                FROM results r 
+                JOIN enrollments e ON r.enrollment_id = e.id 
+                WHERE e.course_id = c.id
+            ) as pass_pct
         FROM courses c 
         JOIN departments d ON c.department_id = d.id 
         ORDER BY c.course_code
@@ -404,6 +423,38 @@ def api_assessments():
 # MAIN
 # ═══════════════════════════════════════════════════════════════════════
 
+def get_local_ip():
+    """Detect the laptop's local IPv4 address on the current network."""
+    import socket
+    try:
+        # Connect to an external address to determine the local IP
+        # (no data is actually sent)
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "Unable to detect"
+
+
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True, port=5000)
+
+    local_ip = get_local_ip()
+
+    print("")
+    print("=" * 54)
+    print("  EduTrack Academic Result Management System")
+    print("=" * 54)
+    print("")
+    print(f"  Local:     http://127.0.0.1:5000")
+    print(f"  Network:   http://{local_ip}:5000")
+    print("")
+    print(f"  Other devices on the same Wi-Fi can open:")
+    print(f"  http://{local_ip}:5000")
+    print("")
+    print("=" * 54)
+    print("")
+
+    app.run(host="0.0.0.0", debug=True, port=5000)

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTrack — Project Documentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Print & PDF Optimization ──────────────────────────────── */
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+    }
+    @media print {
+      body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .page-break { page-break-before: always; }
+      .no-break { page-break-inside: avoid; }
+      .cover-page { page-break-after: always; }
+    }
+
+    /* ── Base Styles ──────────────────────────────────────────── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      font-size: 11pt;
+      line-height: 1.7;
+    }
+
+    /* ── Cover Page ───────────────────────────────────────────── */
+    .cover-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 40px;
+    }
+    .cover-logo {
+      width: 90px; height: 90px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; font-weight: 800;
+      margin-bottom: 32px;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .cover-title {
+      font-size: 38pt;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .cover-subtitle {
+      font-size: 16pt;
+      font-weight: 300;
+      opacity: 0.85;
+      margin-bottom: 48px;
+    }
+    .cover-meta {
+      font-size: 11pt;
+      opacity: 0.7;
+      line-height: 2;
+    }
+    .cover-meta strong { opacity: 1; font-weight: 600; }
+    .cover-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 10pt;
+      font-weight: 500;
+      margin-top: 40px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Document Body ────────────────────────────────────────── */
+    .doc-body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* ── Headings ─────────────────────────────────────────────── */
+    h1 {
+      font-size: 22pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #1e3a8a;
+    }
+    h1 .section-num {
+      color: #3b82f6;
+      margin-right: 8px;
+    }
+    h2 {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 28px;
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-size: 12pt;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    /* ── Paragraphs & Lists ──────────────────────────────────── */
+    p { margin-bottom: 12px; }
+    ul, ol { margin: 8px 0 16px 24px; }
+    li { margin-bottom: 4px; }
+
+    /* ── Tables ───────────────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px 0;
+      font-size: 10pt;
+    }
+    th, td {
+      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      font-size: 9pt;
+      letter-spacing: 0.5px;
+    }
+    tr:nth-child(even) { background: #f8fafc; }
+
+    /* ── Code Blocks ─────────────────────────────────────────── */
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+      color: #1e3a8a;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 9pt;
+      line-height: 1.6;
+      margin: 12px 0 20px 0;
+    }
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* ── Info Boxes ───────────────────────────────────────────── */
+    .info-box {
+      border-left: 4px solid;
+      padding: 14px 18px;
+      margin: 16px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 10pt;
+    }
+    .info-box.note { border-color: #3b82f6; background: #eff6ff; }
+    .info-box.tech { border-color: #8b5cf6; background: #f5f3ff; }
+    .info-box.success { border-color: #22c55e; background: #f0fdf4; }
+    .info-box-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 10pt;
+    }
+
+    /* ── Screenshots ─────────────────────────────────────────── */
+    .screenshot-container {
+      margin: 16px 0 24px 0;
+      text-align: center;
+    }
+    .screenshot-container img {
+      max-width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .screenshot-caption {
+      font-size: 9pt;
+      color: #64748b;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* ── ER Diagram ──────────────────────────────────────────── */
+    .er-diagram img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+    /* ── TOC ──────────────────────────────────────────────────── */
+    .toc {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 24px 32px;
+      margin: 20px 0 32px 0;
+    }
+    .toc-title {
+      font-size: 14pt;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+    .toc ol { counter-reset: toc; list-style: none; margin: 0; padding: 0; }
+    .toc li {
+      counter-increment: toc;
+      padding: 6px 0;
+      border-bottom: 1px dotted #cbd5e1;
+      font-size: 11pt;
+    }
+    .toc li:last-child { border-bottom: none; }
+    .toc li::before {
+      content: counter(toc) ".";
+      font-weight: 700;
+      color: #3b82f6;
+      margin-right: 10px;
+      min-width: 24px;
+      display: inline-block;
+    }
+
+    /* ── Architecture Diagram (text) ─────────────────────────── */
+    .arch-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 16px 0;
+      font-family: 'Consolas', monospace;
+      font-size: 9pt;
+      line-height: 1.5;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    .doc-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 2px solid #e2e8f0;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 9pt;
+    }
+
+    /* ── Badges ───────────────────────────────────────────────── */
+    .tech-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 9pt;
+      font-weight: 500;
+      margin: 2px 4px 2px 0;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 2px solid #e2e8f0;
+      margin: 40px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     COVER PAGE
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="cover-page">
+  <div class="cover-logo">E</div>
+  <div class="cover-title">EduTrack</div>
+  <div class="cover-subtitle">Student Result Management System</div>
+  <div class="cover-meta">
+    <strong>Project Documentation</strong><br>
+    Version 1.0<br>
+    Freedox Hackathon 2026<br><br>
+    <strong>Date:</strong> August 2026<br>
+    <strong>Technology:</strong> Python Flask + SQLite + Vanilla JS
+  </div>
+  <div class="cover-badge">ACADEMIC ERP SYSTEM</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="doc-body">
+
+  <div class="toc">
+    <div class="toc-title">Table of Contents</div>
+    <ol>
+      <li>Introduction & Project Overview</li>
+      <li>Technology Stack</li>
+      <li>System Architecture</li>
+      <li>Database Design & ER Diagram</li>
+      <li>Application Features</li>
+      <li>API Endpoints</li>
+      <li>Frontend Design</li>
+      <li>Page-wise Screenshots</li>
+      <li>File Structure</li>
+      <li>How to Run the Project</li>
+      <li>Future Enhancements</li>
+      <li>Conclusion</li>
+    </ol>
+  </div>
+
+  <!-- ─── SECTION 1 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">1.</span> Introduction & Project Overview</h1>
+
+  <p><strong>EduTrack</strong> is a full-stack web-based Academic Result Management System designed to streamline the management of student records, course enrollments, assessments, and academic results for educational institutions.</p>
+
+  <p>The system provides a centralized platform where administrators can:</p>
+  <ul>
+    <li>Manage student records with full CRUD (Create, Read, Update, Delete) operations</li>
+    <li>Track course offerings and student enrollments across semesters</li>
+    <li>Record and view assessments (Internal Assessments & End Semester Exams)</li>
+    <li>Automatically compute results with grades and pass/fail status</li>
+    <li>Generate institutional reports with department-wise and course-wise analytics</li>
+    <li>View real-time dashboard statistics computed directly from database records</li>
+  </ul>
+
+  <div class="info-box note">
+    <div class="info-box-title">📌 Key Design Principle</div>
+    All statistics, pass rates, grade distributions, and averages are <strong>dynamically computed from actual database records</strong> — nothing is hardcoded. This ensures data integrity and real-time accuracy.
+  </div>
+
+  <h2>Project Objectives</h2>
+  <ol>
+    <li>Build a clean, institutional-grade ERP interface for academic management</li>
+    <li>Implement a normalized relational database with proper foreign key constraints</li>
+    <li>Provide RESTful JSON APIs for all data operations</li>
+    <li>Create a responsive design that works on desktop, tablet, and mobile</li>
+    <li>Generate seed data with 30+ realistic student records for demonstration</li>
+  </ol>
+
+  <!-- ─── SECTION 2 ─────────────────────────────────────────────── -->
+  <hr class="section-divider">
+  <h1><span class="section-num">2.</span> Technology Stack</h1>
+
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Backend</strong></td><td>Python 3.13 + Flask</td><td>Web server, routing, API endpoints</td></tr>
+      <tr><td><strong>Database</strong></td><td>SQLite3</td><td>Lightweight embedded relational database</td></tr>
+      <tr><td><strong>Frontend</strong></td><td>HTML5 + Vanilla CSS + Vanilla JavaScript</td><td>UI rendering, client-side filtering, AJAX calls</td></tr>
+      <tr><td><strong>Typography</strong></td><td>Google Fonts (Inter)</td><td>Professional, readable sans-serif typeface</td></tr>
+      <tr><td><strong>Templating</strong></td><td>Jinja2 (Flask built-in)</td><td>Server-side HTML template rendering</td></tr>
+      <tr><td><strong>Icons</strong></td><td>Inline SVG (Feather-style)</td><td>Crisp, scalable interface icons</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Technology badges:</strong></p>
+  <span class="tech-badge">Python 3.13</span>
+  <span class="tech-badge">Flask</span>
+  <span class="tech-badge">SQLite3</span>
+  <span class="tech-badge">Jinja2</span>
+  <span class="tech-badge">HTML5</span>
+  <span class="tech-badge">CSS3</span>
+  <span class="tech-badge">JavaScript (ES6+)</span>
+
+  <div class="info-box tech">
+    <div class="info-box-title">🔧 Why These Choices?</div>
+    <strong>Flask</strong> was chosen for its simplicity and lightweight nature — ideal for a hackathon project. <strong>SQLite</strong> eliminates the need for external database servers, making the app fully portable. <strong>Vanilla CSS/JS</strong> avoids framework overhead while keeping the codebase lean and dependency-free.
+  </div>
+
+  <!-- ─── SECTION 3 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">3.</span> System Architecture</h1>
+
+  <p>EduTrack follows a classic <strong>MVC (Model-View-Controller)</strong> architecture pattern:</p>
+
+  <div class="arch-box">
+┌─────────────────────────────────────────────────────────────────┐
+│                        CLIENT (Browser)                         │
+│  ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌─────────────┐ │
+│  │ Dashboard │  │ Students  │  │  Results  │  │   Reports   │ │
+│  │  .html    │  │  .html    │  │  .html    │  │   .html     │ │
+│  └─────┬─────┘  └─────┬─────┘  └─────┬─────┘  └──────┬──────┘ │
+│        │              │              │               │         │
+│        └──────────────┴──────┬───────┴───────────────┘         │
+│                              │                                  │
+│                    Fetch API (JSON)                              │
+│                              │                                  │
+└──────────────────────────────┼──────────────────────────────────┘
+                               │
+                     ┌─────────▼─────────┐
+                     │   Flask Server    │
+                     │    (app.py)       │
+                     │                   │
+                     │  ┌─────────────┐  │
+                     │  │ Page Routes │  │   GET /students
+                     │  │ (Jinja2)    │  │   GET /results
+                     │  └─────────────┘  │   GET /courses ...
+                     │                   │
+                     │  ┌─────────────┐  │
+                     │  │  REST API   │  │   /api/students
+                     │  │  Endpoints  │  │   /api/results
+                     │  └──────┬──────┘  │   /api/dashboard ...
+                     │         │         │
+                     └─────────┼─────────┘
+                               │
+                     ┌─────────▼─────────┐
+                     │    models.py      │
+                     │  (DB Abstraction) │
+                     │                   │
+                     │  get_db_connection │
+                     │  init_db()        │
+                     └─────────┬─────────┘
+                               │
+                     ┌─────────▼─────────┐
+                     │   SQLite Database │
+                     │ student_results.db│
+                     │                   │
+                     │  7 Tables with FK │
+                     │  constraints      │
+                     └───────────────────┘</div>
+
+  <h2>Data Flow</h2>
+  <ol>
+    <li><strong>Page Load:</strong> Browser requests a page route (e.g., <code>/students</code>). Flask renders the Jinja2 template and sends back HTML.</li>
+    <li><strong>Data Fetch:</strong> JavaScript on the page makes an AJAX call to the REST API (e.g., <code>/api/students</code>) using the Fetch API.</li>
+    <li><strong>API Processing:</strong> Flask queries the SQLite database via <code>models.py</code>, processes results, and returns JSON.</li>
+    <li><strong>Rendering:</strong> JavaScript receives the JSON data and dynamically populates tables, cards, and UI elements.</li>
+    <li><strong>User Actions:</strong> CRUD operations (Add/Edit/Delete) are handled via POST/PUT/DELETE requests to the API, with real-time UI updates.</li>
+  </ol>
+
+  <!-- ─── SECTION 4 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">4.</span> Database Design & ER Diagram</h1>
+
+  <p>The database consists of <strong>7 normalized tables</strong> with proper foreign key constraints enforced via <code>PRAGMA foreign_keys = ON</code>.</p>
+
+  <h2>4.1 Entity-Relationship Diagram</h2>
+  <div class="screenshot-container er-diagram">
+    <img src="edutrack_er_diagram.png" alt="EduTrack ER Diagram" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+    <p style="display:none; color: #64748b; font-style: italic;">[ER Diagram image — see edutrack_er_diagram.png]</p>
+    <div class="screenshot-caption">Figure 1: Entity-Relationship Diagram of the EduTrack Database</div>
+  </div>
+
+  <h2>4.2 Table Descriptions</h2>
+
+  <h3>departments</h3>
+  <p>Stores academic departments (e.g., Computer Science, Electronics).</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Unique department ID</td></tr>
+      <tr><td><code>name</code></td><td>TEXT</td><td>NOT NULL, UNIQUE</td><td>Full department name</td></tr>
+      <tr><td><code>code</code></td><td>TEXT</td><td>NOT NULL, UNIQUE</td><td>Short code (e.g., CSE, ECE)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>students</h3>
+  <p>Stores student personal and academic information.</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>student_id</code></td><td>TEXT</td><td>NOT NULL, UNIQUE</td><td>Institutional ID (e.g., 1AY25CSE001)</td></tr>
+      <tr><td><code>first_name</code></td><td>TEXT</td><td>NOT NULL</td><td>Student first name</td></tr>
+      <tr><td><code>last_name</code></td><td>TEXT</td><td>NOT NULL</td><td>Student last name</td></tr>
+      <tr><td><code>program</code></td><td>TEXT</td><td>NOT NULL</td><td>Academic program (e.g., B.E.)</td></tr>
+      <tr><td><code>department_id</code></td><td>INTEGER</td><td>NOT NULL, FK → departments(id)</td><td>Linked department</td></tr>
+      <tr><td><code>academic_year</code></td><td>TEXT</td><td>NOT NULL</td><td>Year of admission</td></tr>
+      <tr><td><code>current_semester</code></td><td>INTEGER</td><td>NOT NULL</td><td>Current semester number</td></tr>
+      <tr><td><code>email</code></td><td>TEXT</td><td>—</td><td>Optional email address</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Record creation time</td></tr>
+    </tbody>
+  </table>
+
+  <h3>courses</h3>
+  <p>Stores course offerings tied to departments.</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>course_code</code></td><td>TEXT</td><td>NOT NULL, UNIQUE</td><td>e.g., CS101, MA201</td></tr>
+      <tr><td><code>course_name</code></td><td>TEXT</td><td>NOT NULL</td><td>Full course name</td></tr>
+      <tr><td><code>credits</code></td><td>INTEGER</td><td>NOT NULL, DEFAULT 3</td><td>Credit hours</td></tr>
+      <tr><td><code>department_id</code></td><td>INTEGER</td><td>NOT NULL, FK → departments(id)</td><td>Offering department</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Record creation time</td></tr>
+    </tbody>
+  </table>
+
+  <h3>semesters</h3>
+  <p>Stores semester periods with active/inactive status.</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>name</code></td><td>TEXT</td><td>NOT NULL</td><td>e.g., "Semester 1 (2025-26)"</td></tr>
+      <tr><td><code>academic_year</code></td><td>TEXT</td><td>NOT NULL</td><td>Academic year</td></tr>
+      <tr><td><code>semester_number</code></td><td>INTEGER</td><td>NOT NULL</td><td>Semester number (1, 2, etc.)</td></tr>
+      <tr><td><code>start_date</code></td><td>TEXT</td><td>—</td><td>Semester start date</td></tr>
+      <tr><td><code>end_date</code></td><td>TEXT</td><td>—</td><td>Semester end date</td></tr>
+      <tr><td><code>is_active</code></td><td>INTEGER</td><td>DEFAULT 0</td><td>Active flag (0/1)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>enrollments</h3>
+  <p>Junction table linking students to courses within a semester.</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>student_id</code></td><td>INTEGER</td><td>NOT NULL, FK → students(id)</td><td>Enrolled student</td></tr>
+      <tr><td><code>course_id</code></td><td>INTEGER</td><td>NOT NULL, FK → courses(id)</td><td>Enrolled course</td></tr>
+      <tr><td><code>semester_id</code></td><td>INTEGER</td><td>NOT NULL, FK → semesters(id)</td><td>Enrollment semester</td></tr>
+      <tr><td><code>enrolled_at</code></td><td>TIMESTAMP</td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Enrollment time</td></tr>
+    </tbody>
+  </table>
+  <div class="info-box note">
+    <div class="info-box-title">Unique Constraint</div>
+    <code>UNIQUE(student_id, course_id, semester_id)</code> — prevents duplicate enrollments.
+  </div>
+
+  <h3>assessments</h3>
+  <p>Stores individual assessment records (IA1, IA2, End Semester Exam).</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>enrollment_id</code></td><td>INTEGER</td><td>NOT NULL, FK → enrollments(id)</td><td>Parent enrollment</td></tr>
+      <tr><td><code>assessment_type</code></td><td>TEXT</td><td>NOT NULL</td><td>e.g., "IA-1", "End Sem"</td></tr>
+      <tr><td><code>max_marks</code></td><td>REAL</td><td>NOT NULL</td><td>Maximum possible marks</td></tr>
+      <tr><td><code>marks_obtained</code></td><td>REAL</td><td>NOT NULL</td><td>Marks scored by student</td></tr>
+      <tr><td><code>assessed_at</code></td><td>TIMESTAMP</td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Assessment date</td></tr>
+    </tbody>
+  </table>
+
+  <h3>results</h3>
+  <p>Stores computed final results per enrollment (one-to-one with enrollments).</p>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INTEGER</td><td>PRIMARY KEY, AUTOINCREMENT</td><td>Internal ID</td></tr>
+      <tr><td><code>enrollment_id</code></td><td>INTEGER</td><td>NOT NULL, UNIQUE, FK → enrollments(id)</td><td>Parent enrollment</td></tr>
+      <tr><td><code>total_marks</code></td><td>REAL</td><td>NOT NULL</td><td>Sum of marks obtained</td></tr>
+      <tr><td><code>max_total_marks</code></td><td>REAL</td><td>NOT NULL</td><td>Sum of max marks</td></tr>
+      <tr><td><code>percentage</code></td><td>REAL</td><td>NOT NULL</td><td>Calculated percentage</td></tr>
+      <tr><td><code>grade</code></td><td>TEXT</td><td>NOT NULL</td><td>Grade (O, A+, A, B+, B, C, F)</td></tr>
+      <tr><td><code>status</code></td><td>TEXT</td><td>NOT NULL, CHECK(IN 'PASS','FAIL')</td><td>Pass/Fail status</td></tr>
+      <tr><td><code>calculated_at</code></td><td>TIMESTAMP</td><td>DEFAULT CURRENT_TIMESTAMP</td><td>Calculation time</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.3 Relationship Summary</h2>
+  <table>
+    <thead><tr><th>Relationship</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>departments → students</td><td>One-to-Many</td><td>A department has many students</td></tr>
+      <tr><td>departments → courses</td><td>One-to-Many</td><td>A department offers many courses</td></tr>
+      <tr><td>students → enrollments</td><td>One-to-Many</td><td>A student can enroll in many courses</td></tr>
+      <tr><td>courses → enrollments</td><td>One-to-Many</td><td>A course can have many enrolled students</td></tr>
+      <tr><td>semesters → enrollments</td><td>One-to-Many</td><td>A semester contains many enrollments</td></tr>
+      <tr><td>enrollments → assessments</td><td>One-to-Many</td><td>An enrollment has multiple assessments</td></tr>
+      <tr><td>enrollments → results</td><td>One-to-One</td><td>Each enrollment has exactly one final result</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ─── SECTION 5 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">5.</span> Application Features</h1>
+
+  <h2>5.1 Dashboard</h2>
+  <ul>
+    <li>Displays real-time statistics: Total Students, Total Courses, Total Enrollments, Institution Pass Rate</li>
+    <li>Course Performance table showing average percentage per course</li>
+    <li>Top 5 Students leaderboard ranked by average percentage</li>
+    <li>All data fetched dynamically from <code>/api/dashboard</code></li>
+  </ul>
+
+  <h2>5.2 Student Management (Full CRUD)</h2>
+  <ul>
+    <li><strong>View:</strong> Searchable, filterable table of all students with department badges</li>
+    <li><strong>Add:</strong> Modal form with fields — Student ID, Name, Department, Program, Semester, Email</li>
+    <li><strong>Edit:</strong> Pre-populated modal form for updating existing records</li>
+    <li><strong>Delete:</strong> Confirmation modal with cascading deletion (removes related enrollments, assessments, and results)</li>
+    <li><strong>Search:</strong> Real-time client-side search by name or student ID</li>
+    <li><strong>Filter:</strong> Department-based dropdown filter</li>
+  </ul>
+
+  <h2>5.3 Courses</h2>
+  <ul>
+    <li>View all courses with code, name, department badge, and credit count</li>
+    <li>Real-time search by course code or name</li>
+    <li>Placeholder for Add/Edit course (future feature)</li>
+  </ul>
+
+  <h2>5.4 Enrollments</h2>
+  <ul>
+    <li>View all enrollment records linking students to courses and semesters</li>
+    <li>Status badges showing PASS, FAIL, or Enrolled</li>
+    <li>Search by student ID, course code, or student name</li>
+  </ul>
+
+  <h2>5.5 Assessments</h2>
+  <ul>
+    <li>Batch mark entry view with course and student filters</li>
+    <li>Displays assessment type (IA-1, IA-2, End Semester), marks obtained, and max marks</li>
+    <li>Filterable by course and searchable by student</li>
+  </ul>
+
+  <h2>5.6 Academic Results</h2>
+  <ul>
+    <li>Comprehensive results table with Student ID, Name, Course, Semester, Marks, Percentage, Grade, and Status</li>
+    <li>Multi-filter: by course, semester, and free-text search</li>
+    <li>Color-coded PASS/FAIL badges</li>
+  </ul>
+
+  <h2>5.7 Reports</h2>
+  <ul>
+    <li><strong>Institutional Summary:</strong> Total counts, pass rate, grade distribution table</li>
+    <li><strong>Course Performance Report:</strong> Average percentage per course</li>
+    <li><strong>Department-wise Analysis:</strong> Pass rates per department with color-coded badges</li>
+    <li>CSV and PDF export buttons (PDF coming soon)</li>
+  </ul>
+
+  <!-- ─── SECTION 6 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">6.</span> API Endpoints</h1>
+
+  <p>EduTrack exposes the following RESTful JSON APIs:</p>
+
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET</code></td><td><code>/api/dashboard</code></td><td>Dashboard statistics (computed from DB)</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/departments</code></td><td>List all departments</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/students</code></td><td>List all students with department info</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/students</code></td><td>Create a new student</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/students/:id</code></td><td>Get single student by ID</td></tr>
+      <tr><td><code>PUT</code></td><td><code>/api/students/:id</code></td><td>Update existing student</td></tr>
+      <tr><td><code>DELETE</code></td><td><code>/api/students/:id</code></td><td>Delete student (cascading)</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/results</code></td><td>List all results with joins</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/results/:student_id</code></td><td>Results for a specific student</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/courses</code></td><td>List all courses</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/enrollments</code></td><td>List all enrollments</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/assessments</code></td><td>List all assessments</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Sample API Response</h2>
+  <h3>GET /api/dashboard (excerpt)</h3>
+  <pre><code>{
+  "total_students": 36,
+  "total_courses": 10,
+  "total_enrollments": 252,
+  "pass_rate": 82.5,
+  "avg_percentage": 64.8,
+  "grade_distribution": [
+    {"grade": "O", "cnt": 12, "pct": 4.8},
+    {"grade": "A+", "cnt": 28, "pct": 11.1},
+    ...
+  ],
+  "top_students": [
+    {"student_id": "1AY25CSE003", "name": "Vikram Reddy", "avg_pct": 89.2},
+    ...
+  ]
+}</code></pre>
+
+  <!-- ─── SECTION 7 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">7.</span> Frontend Design</h1>
+
+  <h2>7.1 Design System</h2>
+  <p>The frontend uses a formal, institutional design language with the following characteristics:</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>Value</th><th>Rationale</th></tr></thead>
+    <tbody>
+      <tr><td>Primary Color</td><td><code>#1e3a8a</code> (Deep Navy)</td><td>Professional, institutional feel</td></tr>
+      <tr><td>Sidebar Background</td><td><code>#0f172a</code> (Charcoal Navy)</td><td>Dark sidebar for contrast</td></tr>
+      <tr><td>App Background</td><td><code>#f8fafc</code> (Light Gray)</td><td>Clean, non-distracting</td></tr>
+      <tr><td>Font Family</td><td>Inter (Google Fonts)</td><td>Highly readable, modern sans-serif</td></tr>
+      <tr><td>Border Radius</td><td>4–6px</td><td>Restrained, non-playful corners</td></tr>
+      <tr><td>Shadows</td><td>Subtle box-shadows</td><td>Depth without distraction</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.2 Layout Architecture</h2>
+  <ul>
+    <li><strong>Fixed Sidebar:</strong> Collapsible on desktop (250px → 64px), drawer-based on mobile</li>
+    <li><strong>Sticky Header:</strong> Page title and admin user info, always visible</li>
+    <li><strong>Content Area:</strong> Max-width 1400px, centered, with 24px padding</li>
+    <li><strong>Responsive Breakpoints:</strong> 1024px (tablet collapse), 768px (mobile drawer)</li>
+  </ul>
+
+  <h2>7.3 Component Library</h2>
+  <ul>
+    <li><strong>Stat Cards:</strong> Dashboard KPI cards with title, icon, and large value</li>
+    <li><strong>Data Tables:</strong> Sortable tables with hover effects; convert to card-based layout on mobile</li>
+    <li><strong>Modals:</strong> Centered modals with backdrop overlay, header/body/footer structure</li>
+    <li><strong>Badges:</strong> Status indicators — <code>.badge-pass</code> (green), <code>.badge-fail</code> (red), <code>.badge-neutral</code> (gray)</li>
+    <li><strong>Buttons:</strong> Primary (navy), Secondary (outlined), Danger (red), Icon-only</li>
+    <li><strong>Toast Notifications:</strong> Bottom-right floating messages with auto-dismiss</li>
+    <li><strong>Search Bar:</strong> Icon-prefixed search input in toolbar</li>
+  </ul>
+
+  <h2>7.4 Templating Strategy</h2>
+  <p>Uses Jinja2 template inheritance:</p>
+  <ul>
+    <li><code>base.html</code> — Master layout with sidebar, header, and content block</li>
+    <li>Each page extends <code>base.html</code> and fills <code>{% block content %}</code> and <code>{% block scripts %}</code></li>
+    <li>Active navigation state set via <code>active_page</code> variable</li>
+  </ul>
+
+  <!-- ─── SECTION 8 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">8.</span> Page-wise Screenshots</h1>
+
+  <div class="no-break">
+    <h2>8.1 Dashboard</h2>
+    <div class="screenshot-container">
+      <img src="dashboard_screenshot.png" alt="Dashboard Page">
+      <div class="screenshot-caption">Figure 2: Dashboard — Real-time statistics, course performance, and top students</div>
+    </div>
+  </div>
+
+  <div class="no-break">
+    <h2>8.2 Student Management</h2>
+    <div class="screenshot-container">
+      <img src="students_screenshot.png" alt="Students Page">
+      <div class="screenshot-caption">Figure 3: Students Page — Full CRUD with search and department filter</div>
+    </div>
+  </div>
+
+  <div class="no-break">
+    <h2>8.3 Courses</h2>
+    <div class="screenshot-container">
+      <img src="courses_screenshot.png" alt="Courses Page">
+      <div class="screenshot-caption">Figure 4: Courses Page — Course listing with department badges</div>
+    </div>
+  </div>
+
+  <div class="no-break">
+    <h2>8.4 Enrollments</h2>
+    <div class="screenshot-container">
+      <img src="enrollments_screenshot.png" alt="Enrollments Page">
+      <div class="screenshot-caption">Figure 5: Enrollments Page — Student-course-semester linkage with status</div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <div class="no-break">
+    <h2>8.5 Assessments</h2>
+    <div class="screenshot-container">
+      <img src="assessments_screenshot.png" alt="Assessments Page">
+      <div class="screenshot-caption">Figure 6: Assessments Page — Batch mark entry with filters</div>
+    </div>
+  </div>
+
+  <div class="no-break">
+    <h2>8.6 Academic Results</h2>
+    <div class="screenshot-container">
+      <img src="results_screenshot.png" alt="Results Page">
+      <div class="screenshot-caption">Figure 7: Results Page — Comprehensive results with multi-filter</div>
+    </div>
+  </div>
+
+  <div class="no-break">
+    <h2>8.7 Reports</h2>
+    <div class="screenshot-container">
+      <img src="reports_screenshot.png" alt="Reports Page">
+      <div class="screenshot-caption">Figure 8: Reports Page — Institutional summary, course performance, and department analysis</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 9 ─────────────────────────────────────────────── -->
+  <div class="page-break"></div>
+  <h1><span class="section-num">9.</span> File Structure</h1>
+
+  <pre><code>EduTrack/
+├── app.py                    # Flask application — routes & API endpoints (410 lines)
+├── models.py                 # Database models & schema initialization (130 lines)
+├── seed.py                   # Database seeding script with realistic data (560 lines)
+├── student_results.db        # SQLite database file (auto-generated)
+│
+├── static/
+│   ├── style.css             # Complete design system & responsive styles (569 lines)
+│   └── app.js                # Client-side JS — sidebar, drawer, toasts (86 lines)
+│
+├── templates/
+│   ├── base.html             # Master layout — sidebar, header, content blocks
+│   ├── dashboard.html        # Dashboard with stats grid & tables
+│   ├── students.html         # Student CRUD with add/edit/delete modals
+│   ├── courses.html          # Course listing with search
+│   ├── enrollments.html      # Enrollment records with status badges
+│   ├── assessments.html      # Assessment data entry view
+│   ├── results.html          # Results browser with multi-filter
+│   └── reports.html          # Report generator with preview
+│
+└── EduTrack_Documentation.html  # This documentation file</code></pre>
+
+  <table>
+    <thead><tr><th>File</th><th>Size</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>app.py</code></td><td>~16.8 KB</td><td>Main Flask app with 12 API endpoints + 7 page routes</td></tr>
+      <tr><td><code>models.py</code></td><td>~5.2 KB</td><td>Database schema creation & connection management</td></tr>
+      <tr><td><code>seed.py</code></td><td>~21.6 KB</td><td>Realistic Indian-name data seeder (30+ students)</td></tr>
+      <tr><td><code>style.css</code></td><td>~16.9 KB</td><td>Complete CSS design system with responsive breakpoints</td></tr>
+      <tr><td><code>app.js</code></td><td>~3.4 KB</td><td>Sidebar toggle, drawer, toast notification system</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ─── SECTION 10 ────────────────────────────────────────────── -->
+  <hr class="section-divider">
+  <h1><span class="section-num">10.</span> How to Run the Project</h1>
+
+  <h2>Prerequisites</h2>
+  <ul>
+    <li>Python 3.10 or higher installed</li>
+    <li>Flask library (<code>pip install flask</code>)</li>
+    <li>No other external dependencies required</li>
+  </ul>
+
+  <h2>Step-by-Step Instructions</h2>
+
+  <h3>Step 1: Install Flask</h3>
+  <pre><code>pip install flask</code></pre>
+
+  <h3>Step 2: Seed the Database (Optional — pre-seeded DB included)</h3>
+  <pre><code>python seed.py</code></pre>
+  <p>This generates 30+ students, 10 courses, 5 departments, 2 semesters, and realistic assessment/result records.</p>
+  <p>Use <code>python seed.py --reset</code> to drop all tables and re-seed from scratch.</p>
+
+  <h3>Step 3: Run the Application</h3>
+  <pre><code># On Windows (if Unicode errors occur):
+set PYTHONIOENCODING=utf-8
+python app.py
+
+# Or via PowerShell:
+$env:PYTHONIOENCODING='utf-8'; python app.py</code></pre>
+
+  <h3>Step 4: Open in Browser</h3>
+  <pre><code>http://127.0.0.1:5000</code></pre>
+
+  <div class="info-box success">
+    <div class="info-box-title">✅ You're all set!</div>
+    The application will automatically initialize the database schema on first run and start the Flask development server on port 5000.
+  </div>
+
+  <!-- ─── SECTION 11 ────────────────────────────────────────────── -->
+  <hr class="section-divider">
+  <h1><span class="section-num">11.</span> Future Enhancements</h1>
+
+  <table>
+    <thead><tr><th>Feature</th><th>Status</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Course CRUD</td><td>🔜 Planned</td><td>Add/Edit/Delete courses via modal forms</td></tr>
+      <tr><td>Batch Enrollment</td><td>🔜 Planned</td><td>Enroll multiple students to courses in bulk</td></tr>
+      <tr><td>PDF Export</td><td>🔜 Planned</td><td>Generate downloadable PDF reports</td></tr>
+      <tr><td>CSV Export</td><td>🔜 Planned</td><td>Export data tables as CSV files</td></tr>
+      <tr><td>User Authentication</td><td>📋 Backlog</td><td>Role-based login (Admin, Faculty, Student)</td></tr>
+      <tr><td>Chart Visualizations</td><td>📋 Backlog</td><td>Graphs for grade distribution, trends</td></tr>
+      <tr><td>Attendance Tracking</td><td>📋 Backlog</td><td>Mark and track student attendance</td></tr>
+      <tr><td>Email Notifications</td><td>📋 Backlog</td><td>Notify students of results via email</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ─── SECTION 12 ────────────────────────────────────────────── -->
+  <hr class="section-divider">
+  <h1><span class="section-num">12.</span> Conclusion</h1>
+
+  <p><strong>EduTrack</strong> demonstrates a complete, functional academic result management system built with lightweight technologies. The project achieves its core objectives:</p>
+
+  <ul>
+    <li>✅ <strong>7 normalized database tables</strong> with proper foreign key constraints</li>
+    <li>✅ <strong>Full CRUD operations</strong> on student records with cascading deletion</li>
+    <li>✅ <strong>12 RESTful API endpoints</strong> serving JSON data</li>
+    <li>✅ <strong>7 distinct pages</strong> — Dashboard, Students, Courses, Enrollments, Assessments, Results, Reports</li>
+    <li>✅ <strong>Dynamic data computation</strong> — all statistics derived from live database records</li>
+    <li>✅ <strong>Responsive design</strong> — desktop, tablet, and mobile layouts</li>
+    <li>✅ <strong>30+ realistic seed records</strong> with Indian-style names and academic data</li>
+    <li>✅ <strong>Clean, professional UI</strong> — institutional ERP design language</li>
+  </ul>
+
+  <p>The system is architected for extensibility, making it straightforward to add new features like authentication, chart visualizations, and PDF exports in future iterations.</p>
+
+  <!-- ─── FOOTER ────────────────────────────────────────────────── -->
+  <div class="doc-footer">
+    <p><strong>EduTrack</strong> — Student Result Management System v1.0</p>
+    <p>Freedox Hackathon 2026 | Built with Python Flask + SQLite</p>
+    <p>Documentation generated on August 2026</p>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -4,16 +4,57 @@
 {% block page_title %}Manage Courses{% endblock %}
 
 {% block content %}
-<div class="toolbar">
-  <div class="search-group">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input type="text" id="searchInput" placeholder="Search courses by code or name...">
-  </div>
-  <div class="toolbar-actions">
-    <button class="btn btn-primary" onclick="showToast('Add Course feature coming soon!', 'info')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Add Course
-    </button>
+<div class="toolbar" style="flex-wrap: wrap; gap: 15px;">
+  <div class="toolbar-filters" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%;">
+    <div class="search-group" style="flex: 1; min-width: 200px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search courses by code or name...">
+    </div>
+    
+    <select id="deptFilter" class="form-control" style="width: auto; min-width: 150px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface);">
+      <option value="all">All Departments</option>
+    </select>
+
+    <select id="perfFilter" class="form-control" style="width: auto; min-width: 150px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface);">
+      <option value="all">All Performance %</option>
+      <option value="below40">Below 40%</option>
+      <option value="40-49">40% – 49%</option>
+      <option value="50-59">50% – 59%</option>
+      <option value="60-69">60% – 69%</option>
+      <option value="70-79">70% – 79%</option>
+      <option value="80-89">80% – 89%</option>
+      <option value="90-100">90% – 100%</option>
+      <option value="custom">Custom Range</option>
+    </select>
+
+    <div id="customRangeGroup" style="display: none; align-items: center; gap: 5px;">
+      <input type="number" id="minPct" class="form-control" placeholder="Min %" style="width: 70px; padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+      <span>-</span>
+      <input type="number" id="maxPct" class="form-control" placeholder="Max %" style="width: 70px; padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+    </div>
+
+    <select id="sortFilter" class="form-control" style="width: auto; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface);">
+      <option value="default">Sort: Default</option>
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="name_asc">Course Name: A → Z</option>
+      <option value="name_desc">Course Name: Z → A</option>
+      <option value="code_asc">Course Code: A → Z</option>
+      <option value="code_desc">Course Code: Z → A</option>
+      <option value="highest_avg">Highest Average Marks</option>
+      <option value="lowest_avg">Lowest Average Marks</option>
+      <option value="highest_pass">Highest Pass Percentage</option>
+      <option value="lowest_pass">Lowest Pass Percentage</option>
+    </select>
+
+    <button id="clearFiltersBtn" class="btn btn-neutral">Clear Filters</button>
+
+    <div class="toolbar-actions" style="margin-left: auto;">
+      <button class="btn btn-primary" onclick="showToast('Add Course feature coming soon!', 'info')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Course
+      </button>
+    </div>
   </div>
 </div>
 
@@ -26,11 +67,14 @@
           <th>Course Name</th>
           <th>Department</th>
           <th>Credits</th>
+          <th>Students Enrolled</th>
+          <th>Average Marks %</th>
+          <th>Pass Percentage</th>
           <th style="text-align: right;">Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">Loading courses...</td></tr>
+        <tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">Loading courses...</td></tr>
       </tbody>
     </table>
   </div>
@@ -43,26 +87,115 @@ let allCourses = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
   await loadCourses();
+  
+  // Attach event listeners
   document.getElementById("searchInput").addEventListener("input", filterTable);
+  document.getElementById("deptFilter").addEventListener("change", filterTable);
+  document.getElementById("perfFilter").addEventListener("change", (e) => {
+    document.getElementById("customRangeGroup").style.display = e.target.value === "custom" ? "flex" : "none";
+    filterTable();
+  });
+  document.getElementById("minPct").addEventListener("input", filterTable);
+  document.getElementById("maxPct").addEventListener("input", filterTable);
+  document.getElementById("sortFilter").addEventListener("change", filterTable);
+  
+  document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("deptFilter").value = "all";
+    document.getElementById("perfFilter").value = "all";
+    document.getElementById("customRangeGroup").style.display = "none";
+    document.getElementById("minPct").value = "";
+    document.getElementById("maxPct").value = "";
+    document.getElementById("sortFilter").value = "default";
+    filterTable();
+  });
 });
 
 async function loadCourses() {
   try {
     const res = await fetch("/api/courses");
     allCourses = await res.json();
+    
+    // Populate Department Filter
+    const deptSet = new Set(allCourses.map(c => c.dept_code));
+    const deptFilter = document.getElementById("deptFilter");
+    deptSet.forEach(dept => {
+      const option = document.createElement("option");
+      option.value = dept;
+      option.textContent = dept;
+      deptFilter.appendChild(option);
+    });
+
     filterTable();
   } catch(err) {
     const tbody = document.querySelector("#coursesTable tbody");
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--status-fail);">Failed to load courses.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--status-fail);">Failed to load courses.</td></tr>`;
   }
 }
 
 function filterTable() {
   const term = document.getElementById("searchInput").value.toLowerCase();
+  const dept = document.getElementById("deptFilter").value;
+  const perf = document.getElementById("perfFilter").value;
+  const sort = document.getElementById("sortFilter").value;
   
-  const filtered = allCourses.filter(c => {
-    return c.course_code.toLowerCase().includes(term) || 
-           c.course_name.toLowerCase().includes(term);
+  let filtered = allCourses.filter(c => {
+    // 1. Search filter
+    const matchesSearch = c.course_code.toLowerCase().includes(term) || 
+                          c.course_name.toLowerCase().includes(term);
+    if (!matchesSearch) return false;
+
+    // 2. Department filter
+    if (dept !== "all" && c.dept_code !== dept) return false;
+
+    // 3. Performance filter
+    if (perf !== "all") {
+      const avg = c.avg_marks_pct;
+      if (avg === null || avg === undefined) return false; // N/A doesn't match performance filters
+      
+      if (perf === "below40") {
+        if (avg >= 40) return false;
+      } else if (perf === "custom") {
+        const min = parseFloat(document.getElementById("minPct").value);
+        const max = parseFloat(document.getElementById("maxPct").value);
+        if (!isNaN(min) && avg < min) return false;
+        if (!isNaN(max) && avg > max) return false;
+      } else {
+        const [min, max] = perf.split("-").map(Number);
+        if (avg < min || avg > max) return false;
+      }
+    }
+
+    return true;
+  });
+
+  // 4. Sort
+  filtered.sort((a, b) => {
+    switch(sort) {
+      case "newest":
+        return new Date(b.created_at) - new Date(a.created_at);
+      case "oldest":
+        return new Date(a.created_at) - new Date(b.created_at);
+      case "name_asc":
+        return a.course_name.localeCompare(b.course_name);
+      case "name_desc":
+        return b.course_name.localeCompare(a.course_name);
+      case "code_asc":
+        return a.course_code.localeCompare(b.course_code);
+      case "code_desc":
+        return b.course_code.localeCompare(a.course_code);
+      case "highest_avg":
+        return (b.avg_marks_pct || 0) - (a.avg_marks_pct || 0);
+      case "lowest_avg":
+        return (a.avg_marks_pct || 0) - (b.avg_marks_pct || 0);
+      case "highest_pass":
+        return (b.pass_pct || 0) - (a.pass_pct || 0);
+      case "lowest_pass":
+        return (a.pass_pct || 0) - (b.pass_pct || 0);
+      default:
+        // Default sort (by course_code or how it came from API)
+        return a.course_code.localeCompare(b.course_code);
+    }
   });
 
   renderTable(filtered);
@@ -71,23 +204,38 @@ function filterTable() {
 function renderTable(data) {
   const tbody = document.querySelector("#coursesTable tbody");
   if(data.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted);">No courses found.</td></tr>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align:center; padding: 40px;">
+          <p style="color: var(--text-muted); margin-bottom: 10px;">No courses match the selected filters.</p>
+          <button class="btn btn-neutral" onclick="document.getElementById('clearFiltersBtn').click()">Clear Filters</button>
+        </td>
+      </tr>`;
     return;
   }
   
-  tbody.innerHTML = data.map(c => `
+  tbody.innerHTML = data.map(c => {
+    const avgMarks = c.avg_marks_pct !== null && c.avg_marks_pct !== undefined ? `${c.avg_marks_pct}%` : '<span style="color: var(--text-muted);">N/A</span>';
+    const passPct = c.pass_pct !== null && c.pass_pct !== undefined ? `${c.pass_pct}%` : '<span style="color: var(--text-muted);">N/A</span>';
+    const passClass = (c.pass_pct !== null && c.pass_pct >= 50) ? 'color: var(--status-pass); font-weight: 500;' : (c.pass_pct !== null ? 'color: var(--status-fail); font-weight: 500;' : '');
+
+    return `
     <tr>
       <td data-label="Course Code"><strong>${c.course_code}</strong></td>
       <td data-label="Course Name">${c.course_name}</td>
       <td data-label="Department"><span class="badge badge-neutral">${c.dept_code}</span></td>
       <td data-label="Credits">${c.credits}</td>
+      <td data-label="Students Enrolled">${c.students_enrolled || 0}</td>
+      <td data-label="Average Marks %">${avgMarks}</td>
+      <td data-label="Pass Percentage"><span style="${passClass}">${passPct}</span></td>
       <td class="actions" data-label="Actions">
-        <button class="btn-icon-only" onclick="showToast('Edit course coming soon!', 'info')" title="Edit">
+        <button class="btn-icon-only" onclick="showToast('Edit course coming soon!', 'info')" title="View / Edit">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
       </td>
     </tr>
-  `).join("");
+    `;
+  }).join("");
 }
 </script>
 {% endblock %}
